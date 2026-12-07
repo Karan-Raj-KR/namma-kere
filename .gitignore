@@ -13,3 +13,5 @@ test-results/
 playwright-report/
 uploads/
 server/.mongo-bin/
+.env*
+!.env.example
