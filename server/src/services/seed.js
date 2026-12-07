@@ -1,8 +1,13 @@
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Lake = require('../models/Lake');
 const Report = require('../models/Report');
 const Event = require('../models/Event');
+
+const SEED_LOCK_ID = 'namma-kere-seed';
+const SEED_LOCK_TTL_MS = 2 * 60 * 1000;
+const SEED_WAIT_MS = 20 * 1000;
 
 const DEMO_ACCOUNTS = {
   citizen: { email: 'citizen@nammakere.in', password: 'Citizen@123', name: 'Priya Rao' },
@@ -690,12 +695,75 @@ const eventSeeds = [
   },
 ];
 
-async function seedDatabase({ force = false } = {}) {
-  const existing = await User.countDocuments();
-  if (existing > 0 && !force) {
-    return { seeded: false, reason: 'database already has users' };
+function seedLocks() {
+  return mongoose.connection.collection('seed_locks');
+}
+
+/**
+ * A database-level lock, because two Vercel cold starts can run concurrently on the
+ * first page load and otherwise seed the same empty database twice.
+ *
+ * - A `complete` lock is reused only when the database has been emptied.
+ * - A `running` lock older than the TTL is treated as a crashed instance and taken over.
+ */
+async function acquireSeedLock() {
+  const locks = seedLocks();
+  const now = new Date();
+
+  const takeover = await locks.findOneAndUpdate(
+    {
+      _id: SEED_LOCK_ID,
+      $or: [
+        { status: 'complete' },
+        {
+          status: 'running',
+          startedAt: { $lt: new Date(now.getTime() - SEED_LOCK_TTL_MS) },
+        },
+      ],
+    },
+    { $set: { status: 'running', startedAt: now }, $unset: { completedAt: '' } },
+    { returnDocument: 'after' }
+  );
+  if (takeover) return true;
+
+  try {
+    await locks.insertOne({ _id: SEED_LOCK_ID, status: 'running', startedAt: now });
+    return true;
+  } catch (error) {
+    if (error && error.code === 11000) return false;
+    throw error;
+  }
+}
+
+async function markSeedComplete() {
+  await seedLocks().updateOne(
+    { _id: SEED_LOCK_ID },
+    { $set: { status: 'complete', completedAt: new Date() } }
+  );
+}
+
+async function releaseSeedLock() {
+  await seedLocks().deleteOne({ _id: SEED_LOCK_ID });
+}
+
+async function waitForSeedCompletion() {
+  const deadline = Date.now() + SEED_WAIT_MS;
+
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const lock = await seedLocks().findOne({ _id: SEED_LOCK_ID });
+
+    if (lock && lock.status === 'complete') {
+      return { seeded: false, reason: 'seed completed by another instance' };
+    }
+
+    if (!lock) break; // the holder failed and released the lock
   }
 
+  return { seeded: false, reason: 'another instance is seeding; retry shortly' };
+}
+
+async function seedData({ force = false } = {}) {
   if (force) {
     await Promise.all([
       Event.deleteMany({}),
@@ -820,6 +888,37 @@ async function seedDatabase({ force = false } = {}) {
       events: eventDocs.length,
     },
   };
+}
+
+async function seedDatabase({ force = false } = {}) {
+  const existing = await User.countDocuments();
+  if (existing > 0 && !force) {
+    return { seeded: false, reason: 'database already has users' };
+  }
+
+  if (force) {
+    const result = await seedData({ force: true });
+    await markSeedComplete().catch(() => {});
+    return result;
+  }
+
+  const acquired = await acquireSeedLock();
+  if (!acquired) return waitForSeedCompletion();
+
+  try {
+    // Another instance may have finished between the first count and the lock.
+    if ((await User.countDocuments()) > 0) {
+      await markSeedComplete().catch(() => {});
+      return { seeded: false, reason: 'database already has users' };
+    }
+
+    const result = await seedData();
+    await markSeedComplete().catch(() => {});
+    return result;
+  } catch (error) {
+    await releaseSeedLock().catch(() => {});
+    throw error;
+  }
 }
 
 let seedPromise = null;

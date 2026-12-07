@@ -526,6 +526,12 @@ users exist. It seeds only an empty database, so it will not overwrite real data
 seed script uses `force: true` and deletes existing data; it is documented as destructive
 and intended only for a demo database.
 
+The first page load fires four API calls in parallel, and two cold serverless instances
+could otherwise seed at the same time. `ensureSeed()` therefore takes a database-level
+lock in the `seed_locks` collection: one instance seeds and writes a completion marker,
+while the others wait for it. A lock left by a crashed instance is taken over after two
+minutes. Three simultaneous seed calls on an empty database produce exactly one dataset.
+
 ### Q53. What about cold starts?
 
 The first request after idle is slower because Vercel starts the function and Atlas may

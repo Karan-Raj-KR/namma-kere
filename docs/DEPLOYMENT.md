@@ -167,6 +167,8 @@ The app seeds only when the database has **no users**.
 - `AUTO_SEED=true` makes the first API request run `ensureSeed()`.
 - The seed creates 10 lakes, 11 users, 28 reports and 5 cleanups.
 - Subsequent requests detect existing users and skip seeding.
+- A database-level lock in the `seed_locks` collection prevents two cold instances from
+  seeding at the same time; a crashed lock is taken over after two minutes.
 
 To verify, open:
 

@@ -330,6 +330,12 @@ Lake 1 ──── * Report
 Lake 1 ──── * Event
 ```
 
+### 9.6 Internal collection
+
+| Collection | Purpose |
+| --- | --- |
+| `seed_locks` | One document that serialises first-run seeding across serverless instances: `status` (`running` / `complete`), `startedAt`, `completedAt`. Not part of the application domain. |
+
 ## 10. API design
 
 The API is REST-style and JSON-only. Successful creates return `201`; validation errors
@@ -602,7 +608,8 @@ The production topology is one Vercel project plus MongoDB Atlas:
 - `api/[...all].js` forwards `/api/*` to the Express app.
 - The Express app connects to Atlas using `MONGODB_URI`; the connection is cached across
   warm invocations.
-- The first request seeds the empty database when `AUTO_SEED=true`.
+- The first request seeds the empty database when `AUTO_SEED=true`; a database-level lock
+  ensures concurrent cold starts create only one dataset.
 - `CLIENT_ORIGIN` must match the deployment URL for credentialed CORS.
 - Cookies are `secure` in production and work over Vercel's HTTPS domain.
 

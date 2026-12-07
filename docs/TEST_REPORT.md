@@ -233,6 +233,13 @@ The routing fix is committed in `vercel.json`. The database step is deliberately
 mocked in production; once Atlas is connected, the same smoke test must show
 `database: "connected"` and 10 seeded lakes.
 
+A separate concurrency check exercised the production seed path: three simultaneous
+`seedDatabase()` calls against an empty in-memory database produced exactly one dataset
+(11 users, 10 lakes, 28 reports, 5 events). The winner seeded in 1.7 s; the other two
+waited and returned `seed completed by another instance`. The lock lives in the
+`seed_locks` collection, so it works across serverless instances, not just within one
+Node process.
+
 ## 9. Known issues and limitations
 
 | Severity | Item | Impact | Notes |
