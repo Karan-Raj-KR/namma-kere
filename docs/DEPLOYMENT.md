@@ -21,10 +21,13 @@ Current deployment values can be recorded here after setup:
 
 | Item | Value |
 | --- | --- |
-| Vercel project | `namma-kere` |
-| Production URL | _to be filled after deploy_ |
-| Atlas cluster | _to be filled_ |
+| GitHub repository | `Karan-Raj-KR/namma-kere` (public) |
+| Vercel project | `namma-kere` (`karanrajkr2008-3547s-projects`) |
+| Production URL | _pending first deploy_ |
+| Atlas cluster | _pending — user to create M0 cluster_ |
 | Atlas database | `namma_kere` |
+| Vercel env configured | `JWT_SECRET`, `AUTO_SEED=true`, `CLIENT_ORIGIN=https://namma-kere.vercel.app` |
+| Last updated | 7 December 2026 |
 
 ## 2. Create the MongoDB Atlas cluster
 

@@ -12,6 +12,15 @@ Built as a MERN stack CIA3 project.
 
 ![Namma Kere home page](docs/screenshots/home.jpg)
 
+## Demo
+
+[![Watch the 92-second captioned walkthrough](docs/demo/demo-poster.jpg)](docs/demo/namma-kere-demo.mp4)
+
+A **92-second captioned walkthrough** is included in the repository:
+[docs/demo/namma-kere-demo.mp4](docs/demo/namma-kere-demo.mp4). It covers the citizen
+report flow, the official status timeline, the admin view and the design. The script for
+a longer narrated version is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
 ---
 
 ## The problem
@@ -266,6 +275,7 @@ in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 | [Project documentation](docs/PROJECT_DOCUMENTATION.md) | Problem, requirements, architecture, data model, API, security, design |
 | [Test report](docs/TEST_REPORT.md) | Automated and manual test evidence, known issues |
 | [Deployment guide](docs/DEPLOYMENT.md) | Atlas + Vercel setup and verification |
+| [Demo video](docs/demo/namma-kere-demo.mp4) | 92-second captioned walkthrough (4.4 MB) |
 | [Demo script](docs/DEMO_SCRIPT.md) | Timed walkthrough for the presentation |
 | [Viva Q&A](docs/VIVA_QA.md) | Prepared answers with code references |
 | [Sprint board](docs/SPRINT_BOARD.md) | Sprint plan, task board, worklog template |

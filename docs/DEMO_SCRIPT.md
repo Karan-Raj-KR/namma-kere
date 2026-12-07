@@ -3,6 +3,11 @@
 A 4–5 minute walkthrough for the CIA3 presentation. Every step maps to a working screen.
 The script is written for one presenter, with optional lines for teammates.
 
+> **Recorded backup:** a 92-second captioned walkthrough of the working app is included at
+> [`docs/demo/namma-kere-demo.mp4`](demo/namma-kere-demo.mp4). It is silent and captioned,
+> so it works without a microphone and can be used if the live demo fails. Replace it with
+> your team's narrated recording if you prefer.
+
 ---
 
 ## 1. Before you record
