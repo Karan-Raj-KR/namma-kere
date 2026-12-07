@@ -266,7 +266,17 @@ The project deploys as one Vercel project backed by a free MongoDB Atlas cluster
 Step-by-step instructions, screenshots of the expected result and troubleshooting are
 in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-**Live demo:** _the Vercel URL goes here after deployment._
+**Live demo:** <https://namma-kere.vercel.app>
+
+The site and all client/API routes are deployed. For the final production database
+step, create a free Atlas M0 cluster and run:
+
+```bash
+./scripts/finalize-deploy.sh
+```
+
+The script validates the Atlas URI, stores it as a sensitive Vercel variable, redeploys,
+and verifies the health endpoint, seeded lakes and a demo admin login.
 
 ## Documentation
 

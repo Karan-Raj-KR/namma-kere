@@ -206,14 +206,16 @@ write the submission documents, deploy it and record the demo.
 | S4-16 | Write viva Q&A | Scrum Master + team | `docs/VIVA_QA.md` | ✅ Done |
 | S4-17 | Compress and add screenshots | Tester | 15 images in `docs/screenshots/` | ✅ Done |
 | S4-18 | Create the public GitHub repository | Scrum Master | `Karan-Raj-KR/namma-kere` | ✅ Done |
-| S4-19 | Configure Vercel and Atlas | Tester/Deployer | Live URL, health check, demo logins | ⬜ Blocked on Atlas URI |
-| S4-20 | Record the 4–5 minute demo | Scrum Master | Video link in README | ⬜ Pending |
+| S4-19 | Configure Vercel and Atlas | Tester/Deployer | Live URL, health check, demo logins | 🟡 Vercel live and routed; Atlas URI pending |
+| S4-20 | Record the 4–5 minute demo | Scrum Master | Video link in README | ✅ Done — 92-second captioned walkthrough |
 | S4-21 | Fill team names and handles | All members | No placeholders remain | ⬜ Pending |
 | S4-22 | Final submission check | Scrum Master | Checklist in §11 complete | ⬜ Pending |
+| S4-23 | Fix Vercel deep-link routing | Tester/Deployer | `/lakes/:slug` and `/api/lakes/:slug` return 200 | ✅ Done |
 
-**Review outcome:** the tested application and all documentation are complete. Deployment
-configuration is committed and verified locally; the live deploy waits for a MongoDB Atlas
-connection string.
+**Review outcome:** the tested application and all documentation are complete. The Vercel
+production deployment is live and both SPA deep links and deep API routes are verified.
+The production database is the single remaining step; it is reduced to one command in
+`scripts/finalize-deploy.sh` once the Atlas URI exists.
 
 **Retrospective:** browser E2E caught integration issues that unit tests could not, such as
 the full-name greeting assertion, reveal animations mid-capture and the translucent mobile
@@ -246,7 +248,7 @@ header. The lesson is to run the real UI earlier, not only at the end.
 
 | ID | Risk | Likelihood | Impact | Mitigation | Status |
 | --- | --- | --- | --- | --- | --- |
-| R1 | Atlas/Vercel setup blocks the live demo | Medium | High | Configs and guide prepared; local in-memory demo works as fallback | Open |
+| R1 | Atlas/Vercel setup blocks the live demo | Medium | High | Vercel and routing are live; one script adds the Atlas URI and verifies the deployment. Local in-memory demo remains the fallback | Open |
 | R2 | Team names and handles missing at submission | High | Medium | Single source `client/src/data/team.js`; placeholder note in README | Open |
 | R3 | Scope creep (maps, SMS, chat) | High | High | Out-of-scope list agreed in Sprint 1 | Closed |
 | R4 | Security gaps in role checks | Medium | High | Server-side ownership checks plus negative tests | Closed |
@@ -312,9 +314,9 @@ Example format (replace with real work):
 | 1 | 13 | 13 | 0 | — |
 | 2 | 20 | 20 | 0 | 26 API + 6 score |
 | 3 | 20 | 20 | 0 | 32 total |
-| 4 | 22 | 18 | 4 | 32 total + 12 E2E |
+| 4 | 23 | 20 | 3 | 32 total + 12 E2E |
 
-Carried over: live deployment (R1), demo video, team details and final submission check.
+Carried over: live Atlas URI (R1), team details and the final submission check.
 
 ---
 
@@ -328,6 +330,7 @@ Carried over: live deployment (R1), demo video, team details and final submissio
 | Sprint 3 | Added admin charts | Citywide view made the admin role meaningful | Adopted |
 | Sprint 4 | Added Playwright E2E | Unit tests missed UI integration issues | Adopted |
 | Sprint 4 | Added viva Q&A and sprint board | Submission requires process evidence | Adopted |
+| Sprint 4 | Added a one-command deployment finalizer | Atlas setup was the only remaining manual step | Adopted |
 
 ---
 
@@ -358,11 +361,12 @@ Carried over: live deployment (R1), demo video, team details and final submissio
 ### Deployment and demo
 
 - [ ] MongoDB Atlas cluster created and `MONGODB_URI` stored in Vercel.
-- [ ] Vercel production deploy successful.
+- [x] Vercel production deploy successful.
+- [x] SPA deep links and deep API routes verified on the live URL.
 - [ ] `/api/health` returns `database: "connected"`.
 - [ ] Demo logins verified on the live URL.
-- [ ] Live URL added to the README.
-- [ ] Demo video recorded and linked.
+- [x] Live URL added to the README.
+- [x] Demo video recorded and linked (92-second captioned walkthrough).
 - [ ] Slides (optional) exported.
 
 ---

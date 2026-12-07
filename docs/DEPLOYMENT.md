@@ -17,17 +17,49 @@ Estimated time: 20–30 minutes for a first deployment.
 | MongoDB Atlas account | Free M0 cluster is sufficient |
 | Local Node.js 20+ | Only for local production checks and manual seeding |
 
-Current deployment values can be recorded here after setup:
+Current deployment values:
 
 | Item | Value |
 | --- | --- |
 | GitHub repository | `Karan-Raj-KR/namma-kere` (public) |
 | Vercel project | `namma-kere` (`karanrajkr2008-3547s-projects`) |
-| Production URL | _pending first deploy_ |
-| Atlas cluster | _pending — user to create M0 cluster_ |
-| Atlas database | `namma_kere` |
+| Production URL | <https://namma-kere.vercel.app> |
+| Deployment source | Every push to `main` |
+| Atlas database | `namma_kere` — URI still to be added |
 | Vercel env configured | `JWT_SECRET`, `AUTO_SEED=true`, `CLIENT_ORIGIN=https://namma-kere.vercel.app` |
+| Routing | `/api/*` to the catch-all function, all other paths to `index.html` |
 | Last updated | 7 December 2026 |
+
+### Finish the existing deployment
+
+The code, routing and static site are already live. Only the production database is
+outstanding. After creating the Atlas M0 cluster described in §2, run:
+
+```bash
+./scripts/finalize-deploy.sh
+```
+
+The script prompts for the connection string with hidden input, checks the Atlas
+connection and database name, stores `MONGODB_URI` as a sensitive Production variable,
+redeploys, and verifies:
+
+- `/api/health` returns `database: "connected"`,
+- the seed created 10 lakes,
+- `/api/lakes/agara-lake` works as a deep API route,
+- the demo admin can log in and `/api/auth/me` returns the `admin` role.
+
+It never prints or writes the URI. To do the same steps manually:
+
+```bash
+vercel env add MONGODB_URI production   # paste the Atlas URI, mark it sensitive
+vercel --prod
+curl https://namma-kere.vercel.app/api/health
+```
+
+> **Current state (7 Dec 2026):** the public site and deep links return `200`. The API
+> intentionally returns `500 MONGODB_URI is not configured for production` until the
+> Atlas URI is added. This guard prevents a production deployment from silently using a
+> temporary in-memory database.
 
 ## 2. Create the MongoDB Atlas cluster
 
@@ -69,7 +101,8 @@ to use an alphanumeric password.
    - install command: `npm install`
    - build command: `npm run build --workspace client`
    - output directory: `client/dist`
-   - the `api/[...all].js` function with a 10-second maximum duration.
+   - rewrites: `/api/(.*)` to `api/[...all].js`, and all non-API paths to `index.html`
+     so React Router deep links work on a refresh.
 4. Add the environment variables below for **Production** (and Preview if desired).
 5. Click **Deploy**.
 
@@ -112,8 +145,12 @@ vercel env add AUTO_SEED production
 vercel --prod
 ```
 
-Each `vercel env add` prompts for the value. If the project URL is not known yet, deploy
-once, note the URL, then set `CLIENT_ORIGIN` and redeploy:
+For an already-linked project, the fastest path is `./scripts/finalize-deploy.sh`, which
+adds only `MONGODB_URI` and runs the verification for you. Use the commands above when
+you need to set every variable from scratch.
+
+If the project URL is not known yet, deploy once, note the URL, then set
+`CLIENT_ORIGIN` and redeploy:
 
 ```bash
 vercel env rm CLIENT_ORIGIN production
@@ -168,6 +205,8 @@ Run through this checklist:
 | `GET /api/health` | `200`, `database: "connected"` |
 | Home page | Hero, city stats, lake cards, no console errors |
 | `/lakes` | 10 seeded lakes with scores |
+| `/lakes/agara-lake` refreshed directly | `200`; React Router renders the lake, not a 404 |
+| `GET /api/lakes/agara-lake` | `200` JSON; not the SPA HTML |
 | `/lakes/bellandur-lake` | Detail, reports and cleanups load |
 | Citizen login | `citizen@nammakere.in` / `Citizen@123` reaches dashboard |
 | Official login | Queue loads; status modal opens |
@@ -226,6 +265,8 @@ client and API share that origin, credentialed requests work. Do not use
 | `Origin not allowed by CORS` | Preview URL or custom domain missing from the allow-list | Add every origin, comma separated |
 | First load is slow, then fine | Atlas cold start / serverless cold start | Expected on free tiers; retry once |
 | `/api/*` returns the SPA HTML | Function not deployed or route conflict | Confirm `api/[...all].js` exists and `vercel.json` is committed |
+| A deep link like `/lakes/agara-lake` returns 404 | SPA rewrite missing from the deployed build | Commit `vercel.json`, redeploy, then hard-refresh |
+| A deep API path like `/api/lakes/agara-lake` returns 404 | API rewrite missing or an older deployment is live | Check `vercel alias ls`, promote the latest deployment |
 | Seeded data missing | `AUTO_SEED` false or database not empty | Set `AUTO_SEED=true`; use the manual seed only on an empty demo DB |
 | Login fails only in production | Cookie `secure` over HTTP | Always use the HTTPS Vercel URL |
 | Atlas auth error | Password special characters not encoded | URL-encode the password or reset it to alphanumeric |
@@ -236,6 +277,7 @@ client and API share that origin, credentialed requests work. Do not use
 vercel logs <deployment-url>
 vercel env ls
 vercel --prod
+./scripts/finalize-deploy.sh    # add Atlas URI and verify end to end
 ```
 
 On Atlas, check **Database → Metrics** and **Alerts** for connection spikes or auth
@@ -286,16 +328,20 @@ vercel --prod
 
 ## 12. Post-deployment record
 
-Fill this in after the live deploy:
+Record of the current production deployment:
 
 | Item | Value |
 | --- | --- |
-| Production URL | |
-| Deployment ID | |
-| Atlas cluster / region | |
-| Seeded on | |
-| Verified by | |
-| Date | |
+| Production URL | <https://namma-kere.vercel.app> |
+| Deployment source | `main`, deployed automatically from GitHub |
+| Static site | `200` at `/`; assets served from `/assets/` |
+| SPA deep links | `/lakes/agara-lake` returns `200` |
+| API deep links | Rewritten to `api/[...all].js`; verified with `curl` |
+| Deployment protection | Production alias is public; preview URLs require Vercel login |
+| Atlas cluster / region | _pending — create the M0 cluster, then run `scripts/finalize-deploy.sh`_ |
+| Seeded on | _pending first API request after Atlas is connected_ |
+| Verified by | Local checks + `curl`; final live verification pending Atlas |
+| Date | 7 December 2026 |
 
 ---
 

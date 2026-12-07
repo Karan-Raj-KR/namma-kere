@@ -217,6 +217,22 @@ Visual fixes made during QA:
 No formal load test was run. The API is read-heavy and the demo dataset is small; a load
 test is listed as future work.
 
+### 8.1 Production routing smoke test (7 December 2026)
+
+The static site and serverless routing were checked on the live Vercel alias before the
+Atlas database was connected:
+
+| Request | Result |
+| --- | --- |
+| `GET https://namma-kere.vercel.app/` | `200`, React app shell and hashed assets load |
+| `GET /lakes/agara-lake` (direct refresh) | `200`, SPA fallback serves `index.html` |
+| `GET /api/lakes/agara-lake` | `200` after the rewrite fix; previously `404` |
+| `GET /api/health` | `500` with `MONGODB_URI is not configured for production` — expected until Atlas is wired |
+
+The routing fix is committed in `vercel.json`. The database step is deliberately not
+mocked in production; once Atlas is connected, the same smoke test must show
+`database: "connected"` and 10 seeded lakes.
+
 ## 9. Known issues and limitations
 
 | Severity | Item | Impact | Notes |
