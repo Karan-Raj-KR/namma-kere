@@ -3,6 +3,11 @@
   "buildCommand": "npm run build --workspace client",
   "installCommand": "npm install",
   "outputDirectory": "client/dist",
+  "functions": {
+    "api/[...all].js": {
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",

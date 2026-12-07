@@ -101,6 +101,8 @@ to use an alphanumeric password.
    - install command: `npm install`
    - build command: `npm run build --workspace client`
    - output directory: `client/dist`
+   - the catch-all function with a 60-second maximum duration, so the first seed run
+     (bcrypt hashes plus inserts) cannot be cut off by the default timeout
    - rewrites: `/api/(.*)` to `api/[...all].js`, and all non-API paths to `index.html`
      so React Router deep links work on a refresh.
 4. Add the environment variables below for **Production** (and Preview if desired).
